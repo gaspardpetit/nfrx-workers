@@ -1,4 +1,4 @@
-# NFRX Jobs dispatcher prototype
+# NFRX Workers
 
 `worker.py` loads the configured job types at startup and claims them from
 the existing NFRX Jobs API. A type named `namespace.action` loads
@@ -14,6 +14,14 @@ status updates and concurrency.
 
 Startup fails before claiming jobs if an enabled handler cannot be opened.
 The deployed standalone ASR worker can continue to use its existing entry point.
+
+## Service layout
+
+The Jobs dispatcher and the local OCR HTTP server are built from this
+repository and have separate entry points. The dispatcher calls the OCR
+API over loopback, and the API forwards scanned regions to a separately
+installed llama-server. The ASR handler uses the sibling
+`nfrx-asr-worker` checkout for its transcription implementation.
 
 ## OCR job contract
 
