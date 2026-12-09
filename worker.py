@@ -42,7 +42,7 @@ async def main(args):
                 if exc.name == module_name or module_name.startswith(f'{exc.name}.'):
                     raise ValueError(f'Unknown job type: {name}') from exc
                 raise
-            handlers[name] = await stack.enter_async_context(module.open_handler(args, key))
+            handlers[name] = await stack.enter_async_context(module.open_handler(args))
             logging.info('Handler ready: %s', name)
         broker = await stack.enter_async_context(httpx.AsyncClient(
             base_url=args.broker, timeout=60, trust_env=False,
@@ -53,13 +53,13 @@ async def main(args):
         await run_worker(broker, args.worker_id, handlers, args.concurrency)
 
 
-if __name__ == '__main__':
+def cli():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jobs', required=True, type=parse_job_names,
                         help='Comma-separated job types, e.g. ocr.extract,asr.transcribe')
     parser.add_argument('--broker', required=True)
     parser.add_argument('--key-file', type=Path, required=True)
-    parser.add_argument('--ocr', default='http://127.0.0.1:18119')
+    parser.add_argument('--ocr', default='http://127.0.0.1:18121')
     parser.add_argument('--asr-config', type=Path)
     parser.add_argument('--concurrency', type=int, default=1)
     parser.add_argument('--worker-id', default=socket.gethostname() + '-jobs')
@@ -70,3 +70,7 @@ if __name__ == '__main__':
         parser.exit(1, f'Dispatcher failed: {exc}\n')
     except KeyboardInterrupt:
         pass
+
+
+if __name__ == '__main__':
+    cli()

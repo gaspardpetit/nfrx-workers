@@ -69,11 +69,11 @@ async def recognize(client, metadata, payload):
 
 
 @asynccontextmanager
-async def open_handler(args, key):
+async def open_handler(args):
     async with httpx.AsyncClient(base_url=args.ocr, timeout=900, trust_env=False) as client:
         (await client.get('/health')).raise_for_status()
 
-        async def handler(job, payload):
+        async def handler(job, payload, _report_progress):
             return await recognize(client, job.get('metadata') or {}, payload)
 
         yield JobHandler(handler, max_payload_bytes=23 * 1024 * 1024)

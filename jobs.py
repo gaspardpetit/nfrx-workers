@@ -7,9 +7,12 @@ import logging
 
 import httpx
 
+ProgressCallback = Callable[[dict], Awaitable[None]]
+
+
 @dataclass(frozen=True)
 class JobHandler:
-    process: Callable[[dict, bytes], Awaitable[bytes]]
+    process: Callable[[dict, bytes, ProgressCallback], Awaitable[bytes]]
     max_payload_bytes: int | None = None
 
 
@@ -22,6 +25,9 @@ async def checked(client, method, path, **kwargs):
 async def process_job(client, job, handler):
     job_id = job['job_id']
     path = f'/api/jobs/{job_id}'
+    async def report_progress(payload):
+        await checked(client, 'POST', path + '/status', json={**payload, 'state': 'running'})
+
     try:
         channel = (await checked(client, 'POST', path + '/payload')).json()['channel_id']
         payload = bytearray()
@@ -33,7 +39,7 @@ async def process_job(client, job, handler):
                     raise ValueError('Payload exceeds the worker limit')
                 payload.extend(chunk)
         await checked(client, 'POST', path + '/status', json={'state': 'running'})
-        result = await handler.process(job, bytes(payload))
+        result = await handler.process(job, bytes(payload), report_progress)
         channel = (await checked(client, 'POST', path + '/result')).json()['channel_id']
         await checked(client, 'POST', f'/api/transfer/{channel}', content=result)
         await checked(client, 'POST', path + '/status', json={'state': 'completed'})

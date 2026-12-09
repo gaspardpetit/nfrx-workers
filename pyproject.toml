@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nfrx-workers"
+version = "0.1.0"
+description = "Extensible worker runner for the NFRX Jobs API"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27,<1"]
+
+[project.optional-dependencies]
+asr = [
+    "verbatim[diarization,dss] @ git+https://github.com/gaspardpetit/verbatim.git@711fb419dc2862fdb3d4539689e4bbabde3e980a",
+    "senko @ git+https://github.com/narcotic-sh/senko.git@1bcb09041bfa170b4a5a4b0af92f66eff76204d5",
+]
+
+[project.scripts]
+nfrx-job-worker = "worker:cli"
+
+[tool.setuptools]
+py-modules = ["jobs", "worker"]
+
+[tool.setuptools.packages.find]
+include = ["workers*"]
