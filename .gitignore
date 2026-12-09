@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+.verbatim/
+backend/pdfkit
+.env
+*.key
+*.log
