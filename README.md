@@ -60,3 +60,16 @@ contain `scc-source.pdf`, `dickason-source.pdf`, `styles.pdf`, `styles.png`, and
 `clean.png`. Use `--ocr` to select the OCR API. Add
 `--asr-config /path/to/config.yaml --audio /path/to/test.wav` to test
 both handlers together instead.
+
+### Privacy filtering with Redacted
+
+Enable the `private.filter` job with `--jobs private.filter --redacted http://127.0.0.1:8000`.
+The adapter is `workers/privacy/filter.py` and uses the standalone
+[Redacted](https://github.com/gaspardpetit/redacted) API. Use `--redacted-model`
+to select the response model alias when the server uses a custom alias.
+
+Send UTF-8 text (up to 1 MiB) through the payload channel. Metadata may include
+`language` and `method` (`detect`, `mask`, `replace`, `remove`, `hash`, or
+`shift_dates`). The default is `detect`. Results contain labels and half-open
+UTF-16 ranges into the input. Transformation methods also return `output_text`.
+Matched substrings and provider metadata are omitted from range objects.
