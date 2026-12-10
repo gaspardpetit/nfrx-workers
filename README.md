@@ -65,8 +65,7 @@ both handlers together instead.
 
 Enable the `private.filter` job with `--jobs private.filter --redacted http://127.0.0.1:8000`.
 The adapter is `workers/privacy/filter.py` and uses the standalone
-[Redacted](https://github.com/gaspardpetit/redacted) API. Use `--redacted-model`
-to select the response model alias when the server uses a custom alias.
+[Redacted](https://github.com/gaspardpetit/redacted) native `POST /v1/filter` API.
 
 Send UTF-8 text (up to 1 MiB) through the payload channel. Metadata may include
 `language` and `method` (`detect`, `mask`, `replace`, `remove`, `hash`, or

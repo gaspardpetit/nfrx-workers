@@ -63,7 +63,6 @@ def cli():
     parser.add_argument('--key-file', type=Path, required=True)
     parser.add_argument('--ocr', default='http://127.0.0.1:18121')
     parser.add_argument('--redacted', default='http://127.0.0.1:8000')
-    parser.add_argument('--redacted-model', default='openai-privacy-filter')
     parser.add_argument('--asr-config', type=Path)
     parser.add_argument('--concurrency', type=int, default=1)
     parser.add_argument('--worker-id', default=socket.gethostname() + '-jobs')

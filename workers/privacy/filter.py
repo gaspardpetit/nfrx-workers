@@ -10,7 +10,7 @@ from jobs import JobHandler
 METHODS = frozenset({'detect', 'mask', 'replace', 'remove', 'hash', 'shift_dates'})
 
 
-async def filter_text(client, model, metadata, payload):
+async def filter_text(client, metadata, payload):
     method = metadata.get('method', 'detect')
     if not isinstance(method, str) or method not in METHODS:
         raise ValueError('Unsupported privacy filtering method')
@@ -18,20 +18,18 @@ async def filter_text(client, model, metadata, payload):
     if language is not None and (not isinstance(language, str) or not language.strip()):
         raise ValueError('language must be a nonempty string')
     request = {
-        'model': model,
-        'prompt': payload.decode('utf-8'),
+        'text': payload.decode('utf-8'),
         'method': method,
         'include_match_text': False,
-        'stream': False,
     }
     if language is not None:
         request['openmed_language'] = language
-    response = await client.post('/v1/completions', json=request)
+    response = await client.post('/v1/filter', json=request)
     response.raise_for_status()
-    result = response.json()['privacy_filter']
+    result = response.json()
     output = {
         'method': result['method'],
-        'offset_unit': 'utf16',
+        'offset_unit': result['offset_unit'],
         'text_length': result['text_length'],
         'ranges': [
             {field: span[field] for field in ('start', 'end', 'label')}
@@ -49,6 +47,6 @@ async def open_handler(args):
         (await client.get('/health')).raise_for_status()
 
         async def handler(job, payload, _report_progress):
-            return await filter_text(client, args.redacted_model, job.get('metadata') or {}, payload)
+            return await filter_text(client, job.get('metadata') or {}, payload)
 
         yield JobHandler(handler, max_payload_bytes=1024 * 1024)
