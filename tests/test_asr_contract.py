@@ -23,7 +23,7 @@ class ASRContractTest(unittest.IsolatedAsyncioTestCase):
         async def report(_):
             self.fail('Progress was disabled')
 
-        for output_format in ('json', 'jsonl'):
+        for output_format, selectors in (('json', {}), ('jsonl', {'backend': None, 'strategy': None})):
             with patch.object(transcribe, 'configuration', return_value=(
                 runtime, SimpleNamespace(language=['en']), profile, [output_format],
                 'verbatim', progress,
@@ -32,7 +32,7 @@ class ASRContractTest(unittest.IsolatedAsyncioTestCase):
             ):
                 async with transcribe.open_handler(args) as handler:
                     payload = await handler.process({'metadata': {
-                        'filename': 'sample.wav', 'content_type': 'audio/wav',
+                        'filename': 'sample.wav', 'content_type': 'audio/wav', **selectors,
                     }}, b'audio', report)
             row = json.loads(payload)
             segment = row['segments'][0] if output_format == 'json' else row

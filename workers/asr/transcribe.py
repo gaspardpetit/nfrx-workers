@@ -112,7 +112,10 @@ async def open_handler(args):
         backend = str(metadata.get('backend') or 'verbatim').lower()
         if backend not in ('auto', 'verbatim'):
             raise ValueError('Unsupported ASR backend')
-        if metadata.get('strategy', strategy) != 'verbatim':
+        requested_strategy = metadata.get('strategy')
+        if requested_strategy is None:
+            requested_strategy = strategy
+        if requested_strategy != 'verbatim':
             raise ValueError('Only the Verbatim strategy is available for audio jobs')
         overrides = metadata.get('config') or {}
         if not isinstance(overrides, dict):
